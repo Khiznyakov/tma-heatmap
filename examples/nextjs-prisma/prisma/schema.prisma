@@ -1,0 +1,34 @@
+// Standalone Prisma schema for heatmap analytics.
+// Copy this model into your project's schema.prisma.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model HeatmapEvent {
+  id             String   @id @default(uuid())
+  userId         String?  // Optional user identifier
+  page           String   // Page path (e.g., /courses, /dashboard)
+  element        String?  // CSS selector or element ID
+  x              Int      // Click X coordinate (pageX — scroll-safe)
+  y              Int      // Click Y coordinate (pageY — scroll-safe)
+  viewportWidth  Int      // Viewport width at the time of event
+  viewportHeight Int      // Viewport height at the time of event
+  documentHeight Int?     // Full document scroll height
+  sessionId      String?  // Session identifier for replay
+  deviceInfo     String?  // User agent or platform info
+  eventType      String   @default("click") // click | scroll | rage_click | page_timing
+  meta           Json?    // Extra payload per eventType (depth, lcp, etc.)
+  appVersion     String?  // Deploy version (git hash or semver)
+  createdAt      DateTime @default(now())
+
+  @@index([page, createdAt])
+  @@index([sessionId])
+  @@index([eventType, page, createdAt])
+  @@index([sessionId, createdAt])
+}
